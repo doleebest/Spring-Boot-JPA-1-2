@@ -70,6 +70,11 @@ public class OrderApiController {
         return orderQueryRepository.findOrderQueryDtos();
     }
 
+    @GetMapping("/api/v5/orders")
+    public List<OrderQueryDto> ordersV5() { // 성능이 매우 좋지 않음. 쿼리가 매우 많이 send
+        return orderQueryRepository.findAllByDto_optimization();
+    }
+
 
     @Getter
     static class OrderDto {
