@@ -1,11 +1,11 @@
 package jpabook.jpashop.api;
 
 import jpabook.jpashop.domain.*;
+import jpabook.jpashop.repository.order.OrderQueryDto;
+import jpabook.jpashop.repository.order.OrderQueryRepository;
 import jpabook.jpashop.repository.OrderRepository;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import org.aspectj.weaver.ast.Or;
-import org.springframework.data.domain.jaxb.SpringDataJaxb;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class OrderApiController {
     private final OrderRepository orderRepository;
+    private final OrderQueryRepository orderQueryRepository;
 
     @GetMapping("/api/v1/orders")
     public List<Order> ordersV1() { // api entity 직접 노출하지 말 것! 이 방법은 추천하지 않음
@@ -42,7 +43,7 @@ public class OrderApiController {
     }
 
     @GetMapping("/api/v3/orders")
-    public List<OrderDto> ordersV4() { // 성능이 매우 좋지 않음. 쿼리가 매우 많이 send
+    public List<OrderDto> ordersV3() { // 성능이 매우 좋지 않음. 쿼리가 매우 많이 send
         List<Order> orders = orderRepository.findAllWithItem();
 
         for (Order order : orders){
@@ -62,6 +63,11 @@ public class OrderApiController {
         List<OrderDto> result = orders.stream().map(o -> new OrderDto(o))
                 .collect(Collectors.toList());
         return result;
+    }
+
+    @GetMapping("/api/v4/orders")
+    public List<OrderQueryDto> ordersV4() { // 성능이 매우 좋지 않음. 쿼리가 매우 많이 send
+        return orderQueryRepository.findOrderQueryDtos();
     }
 
 
