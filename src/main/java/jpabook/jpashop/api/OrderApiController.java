@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.aspectj.weaver.ast.Or;
 import org.springframework.data.domain.jaxb.SpringDataJaxb;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDateTime;
@@ -40,6 +41,28 @@ public class OrderApiController {
         return collect;
     }
 
+    @GetMapping("/api/v3/orders")
+    public List<OrderDto> ordersV4() { // 성능이 매우 좋지 않음. 쿼리가 매우 많이 send
+        List<Order> orders = orderRepository.findAllWithItem();
+
+        for (Order order : orders){
+            System.out.println("order ref = " + order + " id = " + order.getId());
+        }
+
+        List<OrderDto> collect = orders.stream().map(o -> new OrderDto(o))
+                .collect(Collectors.toList());
+        return collect;
+    }
+
+    @GetMapping("/api/v3.1/orders")
+    public List<OrderDto> ordersV3_page(@RequestParam(value = "offset", defaultValue = "0") int offset,
+                                        @RequestParam(value = "limit", defaultValue = "0")int limit) { // 성능이 매우 좋지 않음. 쿼리가 매우 많이 send
+        List<Order> orders = orderRepository.findAllWithMemberDelivery(offset, limit);
+
+        List<OrderDto> result = orders.stream().map(o -> new OrderDto(o))
+                .collect(Collectors.toList());
+        return result;
+    }
 
 
     @Getter
